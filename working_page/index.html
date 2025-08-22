@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>working_space</title>
+  <style>
+    /* Papel de parede fixo com rolagem */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'mavenpro', sans-serif;
+      background: url('wallpaper/robot.png') no-repeat center center fixed;
+      background-size: cover;
+      height: 100vh;
+      overflow: hidden;
+      color: white;
+    }
+
+    /* Relógio no centro */
+    #clock {
+      position: absolute;
+      top: 50%;
+      left: 40%;
+      transform: translate(-50%, -50%);
+      font-size: 90px;
+      font-weight: regular;
+      text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.8);
+    }
+    #clock .seconds {
+      font-size: 40px;
+      color: orange;
+      vertical-align: top;
+}
+
+
+
+    /* Calendário no canto superior esquerdo */
+    #calendar {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 21px;
+      padding: 15px;
+      font-size: 14px;
+      width: 220px;
+      text-align: center;
+    }
+
+    #calendar h3 {
+      margin-top: 0;
+    }
+
+    /* Bloco de Notas abaixo do calendário */
+    #notepad-container {
+      position: absolute;
+      top: 260px; /* Abaixo do calendário */
+      left: 20px;
+      width: 250px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 21px;
+      padding: 20px;
+      box-sizing: border-box;
+      color: white;
+    }
+
+    #notepad-container h3 {
+      margin: 0 0 20px 0;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    #notepad {
+      width: 100%;
+      height: 240px;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.03),
+        rgba(0, 0, 0, 0.03) 28px,
+        transparent 24px,
+        transparent 24px
+      );
+      border: 1px solid white;
+      border-radius: 12px;
+      padding: 15px;
+      box-sizing: border-box;
+      color: white;
+      font-size: 14px;
+      font-family: mavenpro;
+      resize: 10px;
+      outline: none;
+    }
+
+    /* Barra de pesquisa central com expansão ao focar */
+    .search-wrapper {
+      position: absolute;
+      bottom: 5%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 2px solid white;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s ease;
+      animation: pulse 2s infinite ease-in-out;
+      overflow: hidden;
+    }
+
+    .search-wrapper.expanded {
+      width: 600px;
+      height: 50px;
+      border-radius: 40px;
+      animation: none;
+    }
+
+    .search-wrapper form {
+      width: 90%;
+      height: 90%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-wrapper input {
+      width: 80%;
+      padding: 8px;
+      font-size: 16px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .search-wrapper input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: translateX(-50%) scale(1.05);
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Relógio -->
+  <div id="clock">00:00:00</div>
+
+  <!-- Calendário -->
+  <div id="calendar">
+    <h3 id="month-year">Mês Ano</h3>
+    <table id="calendar-table" style="width:100%; color:white;">
+      <!-- Populado via JS -->
+    </table>
+  </div>
+
+  <!-- Bloco de Notas -->
+  <div id="notepad-container">
+    <h3>Bloco de Notas</h3>
+    <textarea id="notepad" placeholder="Digite suas anotações..."></textarea>
+  </div>
+
+  <!-- Barra de pesquisa central -->
+  <div class="search-wrapper" id="searchWrapper">
+    <form action="https://www.google.com/search" method="GET" target="_blank">
+      <input type="text" name="q" placeholder="search" id="searchInput" />
+    </form>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    // Atualiza o relógio
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById("clock").innerHTML = `${h}:${m}<span class="seconds"> ${s}</span>`;
+
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Gera calendário atual
+    function generateCalendar() {
+      const calendar = document.getElementById("calendar-table");
+      const monthYear = document.getElementById("month-year");
+
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+
+      const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      monthYear.textContent = `${months[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1).getDay(); // 0 = domingo
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      let html = '<tr>';
+      for (let day of weekdays) {
+        html += `<th>${day}</th>`;
+      }
+      html += '</tr><tr>';
+
+      let dayCount = 0;
+      for (let i = 0; i < firstDay; i++) {
+        html += '<td></td>';
+        dayCount++;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        html += `<td>${d}</td>`;
+        dayCount++;
+        if (dayCount % 7 === 0) html += '</tr><tr>';
+      }
+
+      html += '</tr>';
+      calendar.innerHTML = html;
+    }
+
+    generateCalendar();
+
+    // Expansão da busca
+    const searchWrapper = document.getElementById('searchWrapper');
+    const searchInput = document.getElementById('searchInput');
+
+    searchInput.addEventListener('focus', () => {
+      searchWrapper.classList.add('expanded');
+      searchInput.style.textAlign = "left";
+    });
+
+    searchInput.addEventListener('blur', () => {
+      if (!searchInput.value) {
+        searchWrapper.classList.remove('expanded');
+        searchInput.style.textAlign = "center";
+      }
+    });
+
+    // Bloco de notas: salvar no localStorage
+    const notepad = document.getElementById('notepad');
+
+    // Carregar ao iniciar
+    notepad.value = localStorage.getItem('notepadContent') || '';
+
+    // Salvar ao digitar
+    notepad.addEventListener('input', () => {
+      localStorage.setItem('notepadContent', notepad.value);
+    });
+  </script>
+</body>
+</html>
+
